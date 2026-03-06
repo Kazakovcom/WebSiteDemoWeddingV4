@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{{ site.couple_names }} — приглашение</title>
+  <meta name="description" content="Свадебное приглашение: {{ site.couple_names }}"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@300;400;600&family=Marck+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+  <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="icon-btn" id="menuBtn" aria-label="Открыть меню" title="Меню">
+        <span class="burger"></span>
+      </button>
+      <div class="brand">
+        <div class="brand-title">{{ site.couple_names }}</div>
+        <div class="brand-sub">{{ site.event_date_iso }}</div>
+      </div>
+      <a class="pill" href="#rsvp" id="topRsvpBtn">RSVP</a>
+    </div>
+  </header>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="drawer-title">Навигация</div>
+      <button class="icon-btn" id="closeDrawer" aria-label="Закрыть меню" title="Закрыть">
+        ✕
+      </button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="#invite" class="drawer-link">Приглашение</a>
+      <a href="#rsvp" class="drawer-link">Подтверждение</a>
+      <a href="#countdown" class="drawer-link">Отсчёт</a>
+      <a href="#schedule" class="drawer-link">Расписание</a>
+      <a href="#map" class="drawer-link">Карта</a>
+      <a href="#palette" class="drawer-link">Палитра</a>
+      <a href="#wishes" class="drawer-link">Пожелания</a>
+      <a href="#photos" class="drawer-link">Фото</a>
+    </nav>
+  </aside>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-script">Ждём вас</div>
+      <div class="footer-names">{{ site.couple_names }}</div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

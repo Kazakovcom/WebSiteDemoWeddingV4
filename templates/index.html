@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% block content %}
+
+<section class="hero" id="hero">
+  <div class="hero-bg" role="img" aria-label="Фон"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-script">{{ site.tagline }}</div>
+    <h1 class="hero-title">{{ site.couple_names }}</h1>
+    <div class="hero-date">
+      <span class="chip" id="eventDateChip">{{ site.event_date_iso }}</span>
+    </div>
+
+    <div class="hero-actions">
+      <a class="btn" href="/calendar.ics" id="calendarBtn">Добавить в календарь</a>
+      <a class="btn btn-ghost" href="#rsvp" id="heroRsvpBtn">Подтвердить присутствие</a>
+    </div>
+
+    <div class="hero-greeting" id="greeting"></div>
+  </div>
+</section>
+
+<section class="section reveal" id="invite">
+  <div class="container">
+    <h2 class="section-title">Приглашение</h2>
+    <div class="section-card">
+      <p class="lead">
+        Мы будем рады разделить с вами этот день.
+        Пожалуйста, подтвердите присутствие до <span class="chip">{{ site.rsvp_deadline_iso }}</span>.
+      </p>
+
+      <div class="grid3">
+        <div class="card">
+          <div class="card-h">{{ site.menu.title }}</div>
+          <div class="card-p">{{ site.menu.text }}</div>
+        </div>
+        <div class="card">
+          <div class="card-h">{{ site.wishes_block.title }}</div>
+          <div class="card-p">{{ site.wishes_block.text }}</div>
+        </div>
+        <div class="card">
+          <div class="card-h">{{ site.dress_code.title }}</div>
+          <div class="card-p">{{ site.dress_code.text }}</div>
+        </div>
+      </div>
+
+      <div class="sub-actions">
+        <a class="pill" id="tgBtn" target="_blank" rel="noopener">Открыть чат в Telegram</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="rsvp">
+  <div class="container">
+    <h2 class="section-title">Подтверждение присутствия</h2>
+
+    <div class="section-card" id="rsvpCard">
+      <div class="notice" id="tokenNotice" hidden>
+        <div class="notice-ico">🔒</div>
+        <div class="notice-text">
+          Подтверждение доступно по персональной ссылке приглашения.
+        </div>
+      </div>
+
+      <div id="savedBadge" class="saved-badge" hidden>Ответ уже сохранён — можно изменить и снова нажать «Сохранить».</div>
+
+      <form id="rsvpForm" class="form">
+        <div class="form-row">
+          <div class="form-label">Вы сможете прийти?</div>
+          <div class="chips">
+            <label class="chip-radio"><input type="radio" name="attending" value="yes"><span>С радостью приду</span></label>
+            <label class="chip-radio"><input type="radio" name="attending" value="plus1"><span>Буду с +1</span></label>
+            <label class="chip-radio"><input type="radio" name="attending" value="no"><span>Не смогу</span></label>
+          </div>
+        </div>
+
+        <div class="form-row" id="noReasonBlock" hidden>
+          <div class="soft">
+            Нам очень жаль 😢 Но мы всё равно будем рады вашему тёплому сообщению.
+          </div>
+          <div class="grid2">
+            <div>
+              <div class="form-label">Причина</div>
+              <select class="select" id="noReason">
+                <option value="">Выберите…</option>
+                <option value="work">Работа / командировка</option>
+                <option value="health">Здоровье</option>
+                <option value="distance">Далеко ехать</option>
+                <option value="family">Семейные обстоятельства</option>
+                <option value="other">Другое</option>
+              </select>
+            </div>
+            <div id="noReasonOtherWrap" hidden>
+              <div class="form-label">Уточните</div>
+              <input class="input" id="noReasonOther" placeholder="Например: уже запланирована поездка" />
+            </div>
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="form-row">
+            <div class="form-label">Предпочтения по еде</div>
+            <select class="select" id="diet">
+              <option value="">Без особенностей</option>
+              <option value="meat">Мясо</option>
+              <option value="fish">Рыба</option>
+              <option value="veg">Вегетарианское</option>
+              <option value="kids">Детское</option>
+              <option value="other">Другое</option>
+            </select>
+            <input class="input" id="dietOther" placeholder="Уточните предпочтения" hidden/>
+          </div>
+
+          <div class="form-row">
+            <div class="form-label">Алкоголь</div>
+            <select class="select" id="alcohol">
+              <option value="">На ваш вкус</option>
+              <option value="yes">Да</option>
+              <option value="no">Нет</option>
+              <option value="maybe">Только безалкогольное</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-label">Комментарий</div>
+          <textarea class="textarea" id="comment" rows="3" placeholder="Например: приеду чуть позже / есть аллергии / пожелания"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn" id="saveRsvpBtn">Сохранить</button>
+          <button type="button" class="btn btn-ghost" id="resetRsvpBtn">Сбросить</button>
+        </div>
+
+        <div class="toast" id="rsvpToast" hidden>Ответ сохранён</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="countdown">
+  <div class="container">
+    <h2 class="section-title">Отсчёт до свадьбы</h2>
+    <div class="section-card">
+      <div class="countdown">
+        <div class="cd-item"><div class="cd-num" id="cdDays">0</div><div class="cd-lbl">дней</div></div>
+        <div class="cd-item"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">часов</div></div>
+        <div class="cd-item"><div class="cd-num" id="cdMins">00</div><div class="cd-lbl">минут</div></div>
+        <div class="cd-item"><div class="cd-num" id="cdSecs">00</div><div class="cd-lbl">секунд</div></div>
+      </div>
+      <div class="soft center">До встречи остаётся совсем немного ✨</div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="schedule">
+  <div class="container">
+    <h2 class="section-title">Свадебное расписание</h2>
+    <div class="section-card">
+      <div class="timeline" id="timeline"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="map">
+  <div class="container">
+    <h2 class="section-title">Карта</h2>
+    <div class="section-card">
+      <div class="map-head">
+        <div class="soft" id="mapLabel">Точка сбора гостей</div>
+        <a class="pill" id="openMapsBtn" target="_blank" rel="noopener">Открыть в Яндекс.Картах</a>
+      </div>
+      <div class="map-wrap">
+        <iframe id="mapFrame" class="map-frame" src="" allowfullscreen></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="palette">
+  <div class="container">
+    <h2 class="section-title">Свадебная палитра</h2>
+    <div class="section-card">
+      <div class="swatches" id="swatches"></div>
+    </div>
+  </div>
+</section>
+
+<section class="section reveal" id="wishes">
+  <div class="container">
+    <h2 class="section-title">Пожелания</h2>
+
+    <div class="section-card">
+      <div class="wishes-composer">
+        <div class="grid2">
+          <div>
+            <div class="form-label">Имя</div>
+            <input class="input" id="wishName" placeholder="Ваше имя" />
+          </div>
+          <div>
+            <div class="form-label">Стикер / GIF</div>
+            <button type="button" class="pill" id="openStickersBtn">Выбрать</button>
+            <div class="sticker-preview" id="stickerPreview" hidden>
+              <img id="stickerPreviewImg" alt="Стикер"/>
+              <button type="button" class="icon-btn mini" id="clearSticker" aria-label="Убрать стикер">✕</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="emoji-bar" id="emojiBar"></div>
+
+        <div class="form-row">
+          <div class="form-label">Пожелание</div>
+          <textarea class="textarea" id="wishMessage" rows="3" placeholder="Напишите что-то тёплое…"></textarea>
+        </div>
+
+        <div class="grid2">
+          <div>
+            <div class="form-label">Фото (по желанию)</div>
+            <input class="input" type="file" id="wishPhoto" accept="image/*"/>
+          </div>
+          <div class="form-actions right">
+            <button type="button" class="btn" id="sendWishBtn">Отправить</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="wishes-list" id="wishesList"></div>
+    </div>
+
+    <div class="modal" id="stickersModal" hidden>
+      <div class="modal-backdrop" id="closeStickers"></div>
+      <div class="modal-card">
+        <div class="modal-head">
+          <div class="modal-title">Выберите стикер</div>
+          <button class="icon-btn" id="closeStickersBtn" aria-label="Закрыть">✕</button>
+        </div>
+        <div class="stickers-grid" id="stickersGrid"></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="section reveal" id="photos">
+  <div class="container">
+    <h2 class="section-title">Фото</h2>
+    <div class="section-card">
+      <div id="photosLocked" class="notice">
+        <div class="notice-ico">🔒</div>
+        <div class="notice-text">Раздел откроется после даты торжества.</div>
+      </div>
+
+      <div id="photosOpen" hidden>
+        <div class="grid2">
+          <div>
+            <div class="form-label">Загрузить фото</div>
+            <input class="input" type="file" id="eventPhoto" accept="image/*"/>
+          </div>
+          <div class="form-actions right">
+            <button type="button" class="btn" id="uploadPhotoBtn">Загрузить</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+      </div>
+
+      <div class="photo-grid" id="photoGrid"></div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Никита и Вероника — приглашение</title>
+  <meta name="description" content="Свадебное приглашение"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@300;400;600&family=Marck+Script&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="static/styles.css">
+</head>
+<body>
+  <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <button class="icon-btn" id="menuBtn" aria-label="Открыть меню" title="Меню">
+        <span class="burger"></span>
+      </button>
+      <div class="brand">
+        <div class="brand-title">Никита и Вероника</div>
+        <div class="brand-sub">2026-08-20</div>
+      </div>
+      <a class="pill" href="#rsvp" id="topRsvpBtn">RSVP</a>
+    </div>
+  </header>
+
+  <aside class="drawer" id="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div class="drawer-title">Навигация</div>
+      <button class="icon-btn" id="closeDrawer" aria-label="Закрыть меню" title="Закрыть">✕</button>
+    </div>
+    <nav class="drawer-nav">
+      <a href="#invite" class="drawer-link">Приглашение</a>
+      <a href="#rsvp" class="drawer-link">Подтверждение</a>
+      <a href="#countdown" class="drawer-link">Отсчёт</a>
+      <a href="#schedule" class="drawer-link">Расписание</a>
+      <a href="#map" class="drawer-link">Карта</a>
+      <a href="#palette" class="drawer-link">Палитра</a>
+      <a href="#wishes" class="drawer-link">Пожелания</a>
+      <a href="#photos" class="drawer-link">Фото</a>
+    </nav>
+  </aside>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="hero-bg" role="img" aria-label="Фон"></div>
+      <div class="hero-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-script">Будем счастливы разделить этот день с вами</div>
+        <h1 class="hero-title">Никита и Вероника</h1>
+        <div class="hero-date"><span class="chip">2026-08-20</span></div>
+        <div class="hero-actions">
+          <a class="btn" href="#" id="calendarBtn">Добавить в календарь</a>
+          <a class="btn btn-ghost" href="#rsvp">Подтвердить присутствие</a>
+        </div>
+        <div class="hero-greeting" id="greeting"></div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="invite">
+      <div class="container">
+        <h2 class="section-title">Приглашение</h2>
+        <div class="section-card">
+          <p class="lead">
+            Мы будем рады разделить с вами этот день.
+            Пожалуйста, подтвердите присутствие до <span class="chip">2026-08-10</span>.
+          </p>
+          <div class="grid3">
+            <div class="card"><div class="card-h">Меню</div><div class="card-p">Будет несколько вариантов блюд. Пожалуйста, укажите предпочтения в анкете ниже.</div></div>
+            <div class="card"><div class="card-h">Пожелания</div><div class="card-p">Самое ценное — ваше присутствие. Если хотите, добавьте тёплое пожелание.</div></div>
+            <div class="card"><div class="card-h">Дресс‑код</div><div class="card-p">Пастельные оттенки, спокойные фактуры. Если сомневаетесь — выбирайте нейтральное.</div></div>
+          </div>
+          <div class="sub-actions">
+            <a class="pill" id="tgBtn" target="_blank" rel="noopener" href="https://t.me/">Открыть чат в Telegram</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="rsvp">
+      <div class="container">
+        <h2 class="section-title">Подтверждение присутствия</h2>
+        <div class="section-card" id="rsvpCard">
+
+          <div class="notice" id="tokenNotice" hidden>
+            <div class="notice-ico">🔒</div>
+            <div class="notice-text">Подтверждение доступно по персональной ссылке приглашения.</div>
+          </div>
+
+          <div id="savedBadge" class="saved-badge" hidden>Ответ уже сохранён — можно изменить и снова нажать «Сохранить».</div>
+
+          <form id="rsvpForm" class="form">
+            <div class="form-row">
+              <div class="form-label">Вы сможете прийти?</div>
+              <div class="chips">
+                <label class="chip-radio"><input type="radio" name="attending" value="yes"><span>С радостью приду</span></label>
+                <label class="chip-radio"><input type="radio" name="attending" value="plus1"><span>Буду с +1</span></label>
+                <label class="chip-radio"><input type="radio" name="attending" value="no"><span>Не смогу</span></label>
+              </div>
+            </div>
+
+            <div class="form-row" id="noReasonBlock" hidden>
+              <div class="soft">Нам очень жаль 😢 Но мы всё равно будем рады вашему тёплому сообщению.</div>
+              <div class="grid2">
+                <div>
+                  <div class="form-label">Причина</div>
+                  <select class="select" id="noReason">
+                    <option value="">Выберите…</option>
+                    <option value="work">Работа / командировка</option>
+                    <option value="health">Здоровье</option>
+                    <option value="distance">Далеко ехать</option>
+                    <option value="family">Семейные обстоятельства</option>
+                    <option value="other">Другое</option>
+                  </select>
+                </div>
+                <div id="noReasonOtherWrap" hidden>
+                  <div class="form-label">Уточните</div>
+                  <input class="input" id="noReasonOther" placeholder="Например: уже запланирована поездка" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid2">
+              <div class="form-row">
+                <div class="form-label">Предпочтения по еде</div>
+                <select class="select" id="diet">
+                  <option value="">Без особенностей</option>
+                  <option value="meat">Мясо</option>
+                  <option value="fish">Рыба</option>
+                  <option value="veg">Вегетарианское</option>
+                  <option value="kids">Детское</option>
+                  <option value="other">Другое</option>
+                </select>
+                <input class="input" id="dietOther" placeholder="Уточните предпочтения" hidden/>
+              </div>
+              <div class="form-row">
+                <div class="form-label">Алкоголь</div>
+                <select class="select" id="alcohol">
+                  <option value="">На ваш вкус</option>
+                  <option value="yes">Да</option>
+                  <option value="no">Нет</option>
+                  <option value="maybe">Только безалкогольное</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-label">Комментарий</div>
+              <textarea class="textarea" id="comment" rows="3" placeholder="Например: приеду чуть позже / есть аллергии / пожелания"></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn" id="saveRsvpBtn">Сохранить</button>
+              <button type="button" class="btn btn-ghost" id="resetRsvpBtn">Сбросить</button>
+            </div>
+            <div class="toast" id="rsvpToast" hidden>Ответ сохранён</div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="countdown">
+      <div class="container">
+        <h2 class="section-title">Отсчёт до свадьбы</h2>
+        <div class="section-card">
+          <div class="countdown">
+            <div class="cd-item"><div class="cd-num" id="cdDays">0</div><div class="cd-lbl">дней</div></div>
+            <div class="cd-item"><div class="cd-num" id="cdHours">00</div><div class="cd-lbl">часов</div></div>
+            <div class="cd-item"><div class="cd-num" id="cdMins">00</div><div class="cd-lbl">минут</div></div>
+            <div class="cd-item"><div class="cd-num" id="cdSecs">00</div><div class="cd-lbl">секунд</div></div>
+          </div>
+          <div class="soft center">До встречи остаётся совсем немного ✨</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="schedule">
+      <div class="container">
+        <h2 class="section-title">Свадебное расписание</h2>
+        <div class="section-card"><div class="timeline" id="timeline"></div></div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="map">
+      <div class="container">
+        <h2 class="section-title">Карта</h2>
+        <div class="section-card">
+          <div class="map-head">
+            <div class="soft" id="mapLabel">Точки торжества</div>
+            <a class="pill" id="openMapsBtn" target="_blank" rel="noopener">Открыть в Яндекс.Картах</a>
+          </div>
+          <div class="map-wrap"><iframe id="mapFrame" class="map-frame" src="" allowfullscreen></iframe></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="palette">
+      <div class="container">
+        <h2 class="section-title">Свадебная палитра</h2>
+        <div class="section-card"><div class="swatches" id="swatches"></div></div>
+      </div>
+    </section>
+
+    <section class="section reveal" id="wishes">
+      <div class="container">
+        <h2 class="section-title">Пожелания</h2>
+        <div class="section-card">
+          <div class="wishes-composer">
+            <div class="grid2">
+              <div>
+                <div class="form-label">Имя</div>
+                <input class="input" id="wishName" placeholder="Ваше имя" />
+              </div>
+              <div>
+                <div class="form-label">Стикер / GIF</div>
+                <button type="button" class="pill" id="openStickersBtn">Выбрать</button>
+                <div class="sticker-preview" id="stickerPreview" hidden>
+                  <img id="stickerPreviewImg" alt="Стикер"/>
+                  <button type="button" class="icon-btn mini" id="clearSticker" aria-label="Убрать стикер">✕</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="emoji-bar" id="emojiBar"></div>
+
+            <div class="form-row">
+              <div class="form-label">Пожелание</div>
+              <textarea class="textarea" id="wishMessage" rows="3" placeholder="Напишите что-то тёплое…"></textarea>
+            </div>
+
+            <div class="grid2">
+              <div>
+                <div class="form-label">Фото (по желанию)</div>
+                <input class="input" type="file" id="wishPhoto" accept="image/*"/>
+              </div>
+              <div class="form-actions right">
+                <button type="button" class="btn" id="sendWishBtn">Отправить</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="wishes-list" id="wishesList"></div>
+        </div>
+
+        <div class="modal" id="stickersModal" hidden>
+          <div class="modal-backdrop" id="closeStickers"></div>
+          <div class="modal-card">
+            <div class="modal-head">
+              <div class="modal-title">Выберите стикер</div>
+              <button class="icon-btn" id="closeStickersBtn" aria-label="Закрыть">✕</button>
+            </div>
+            <div class="stickers-grid" id="stickersGrid"></div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section reveal" id="photos">
+      <div class="container">
+        <h2 class="section-title">Фото</h2>
+        <div class="section-card">
+          <div id="photosLocked" class="notice">
+            <div class="notice-ico">🔒</div>
+            <div class="notice-text">Раздел откроется после даты торжества.</div>
+          </div>
+          <div id="photosOpen" hidden>
+            <div class="grid2">
+              <div>
+                <div class="form-label">Загрузить фото</div>
+                <input class="input" type="file" id="eventPhoto" accept="image/*"/>
+              </div>
+              <div class="form-actions right">
+                <button type="button" class="btn" id="uploadPhotoBtn">Загрузить</button>
+              </div>
+            </div>
+            <div class="divider"></div>
+          </div>
+          <div class="photo-grid" id="photoGrid"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-script">Ждём вас</div>
+      <div class="footer-names">Никита и Вероника</div>
+    </div>
+  </footer>
+
+  <script>
+    window.__OFFLINE_MODE__ = true;
+    window.__OFFLINE_BOOTSTRAP__ = {
+      event_started: false,
+      site: {
+        couple_names: "Никита и Вероника",
+        tagline: "Будем счастливы разделить этот день с вами",
+        event_date_iso: "2026-08-20",
+        rsvp_deadline_iso: "2026-08-10",
+        telegram_url: "https://t.me/",
+        palette: [
+          {name:"Шампань", hex:"#F3E9DD"},
+          {name:"Пудрово‑розовый", hex:"#EFD6D2"},
+          {name:"Нежный шалфей", hex:"#D7E2D5"},
+          {name:"Пыльно‑голубой", hex:"#D7E3F2"},
+          {name:"Лавандовый", hex:"#E3D7F2"},
+          {name:"Слоновая кость", hex:"#F7F2E8"},
+        ],
+        schedule: [
+          {time:"15:30", title:"Сбор гостей", place:"Лобби площадки", address:"Москва, ул. Примерная, 1", lat:55.751244, lon:37.618423, marker:"pm2rdm", color:"#E88FA8"},
+          {time:"16:00", title:"Церемония", place:"Зал церемонии", address:"Москва, ул. Примерная, 1", lat:55.751700, lon:37.619200, marker:"pm2blm", color:"#8FB5E8"},
+          {time:"18:00", title:"Банкет", place:"Банкетный зал", address:"Москва, ул. Примерная, 1", lat:55.752200, lon:37.617300, marker:"pm2grm", color:"#98C7B4"},
+        ]
+      },
+      guests: {
+        "katya": {display_name:"Катя", salutation:"female"},
+        "ivan": {display_name:"Иван", salutation:"male"},
+        "alex-mikhail": {display_name:"Александра и Михаил", salutation:"plural"}
+      }
+    };
+  </script>
+  <script src="static/app.js"></script>
+  <script>
+    // Offline: Calendar .ics generation
+    document.getElementById('calendarBtn')?.addEventListener('click', (e)=>{
+      e.preventDefault();
+      const d = "20260820";
+      const events = [
+        {t:"153000", title:"Сбор гостей", loc:"Москва, ул. Примерная, 1"},
+        {t:"160000", title:"Церемония", loc:"Москва, ул. Примерная, 1"},
+        {t:"180000", title:"Банкет", loc:"Москва, ул. Примерная, 1"},
+      ];
+      const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Wedding Invite//RU//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH"];
+      events.forEach((ev,i)=>{
+        lines.push("BEGIN:VEVENT");
+        lines.push("UID:offline-"+i+"-"+Date.now());
+        lines.push("DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,'').split('.')[0]+"Z");
+        lines.push("DTSTART:"+d+"T"+ev.t);
+        // +1h
+        const hh = parseInt(ev.t.slice(0,2),10);
+        const mm = parseInt(ev.t.slice(2,4),10);
+        const end = String(hh+1).padStart(2,'0') + String(mm).padStart(2,'0') + "00";
+        lines.push("DTEND:"+d+"T"+end);
+        lines.push("SUMMARY:"+ev.title);
+        lines.push("LOCATION:"+ev.loc);
+        lines.push("END:VEVENT");
+      });
+      lines.push("END:VCALENDAR");
+      const blob = new Blob([lines.join("\r\n")+"\r\n"], {type:"text/calendar;charset=utf-8"});
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = "wedding.ics";
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href), 2000);
+    });
+  </script>
+</body>
+</html>

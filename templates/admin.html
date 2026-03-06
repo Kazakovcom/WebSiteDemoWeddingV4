@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Админ — {{ site.couple_names }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body class="admin-body">
+  <main class="admin-wrap">
+    <div class="admin-top">
+      <div>
+        <div class="admin-title">{{ site.couple_names }}</div>
+        <div class="soft">Админ-панель</div>
+      </div>
+      <div class="admin-actions">
+        <a class="pill" href="/admin/export/rsvps.csv">CSV RSVP</a>
+        <a class="pill" href="/admin/export/wishes.csv">CSV Пожелания</a>
+        <a class="pill" href="/admin/logout">Выйти</a>
+      </div>
+    </div>
+
+    <section class="admin-section">
+      <h2 class="section-title">Гости</h2>
+      <div class="section-card">
+        <form method="post" action="/admin/guest/add" class="grid3">
+          <div>
+            <div class="form-label">Имя (как в приглашении)</div>
+            <input class="input" name="display_name" placeholder="Например: Анна" />
+          </div>
+          <div>
+            <div class="form-label">Обращение</div>
+            <select class="select" name="salutation">
+              <option value="plural">Дорогие</option>
+              <option value="male">Дорогой</option>
+              <option value="female">Дорогая</option>
+              <option value="neutral">Здравствуйте</option>
+            </select>
+          </div>
+          <div>
+            <div class="form-label">Токен (опционально)</div>
+            <input class="input" name="token" placeholder="если пусто — сделаем из имени" />
+          </div>
+          <div class="form-actions">
+            <button class="btn" type="submit">Добавить гостя</button>
+          </div>
+        </form>
+
+        <div class="divider"></div>
+
+        <div class="tablewrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Имя</th>
+                <th>Обращение</th>
+                <th>Токен</th>
+                <th>Ссылка</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for g in guests %}
+              <tr>
+                <td>{{ g.display_name }}</td>
+                <td>{{ g.salutation }}</td>
+                <td><code>{{ g.token }}</code></td>
+                <td>
+                  <button type="button" class="pill mini copyBtn" data-link="{{ request.host_url }}?t={{ g.token }}">Скопировать</button>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="admin-section">
+      <h2 class="section-title">RSVP</h2>
+      <div class="section-card">
+        <div class="tablewrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Гость</th>
+                <th>Присутствие</th>
+                <th>Питание</th>
+                <th>Алкоголь</th>
+                <th>Причина (нет)</th>
+                <th>Комментарий</th>
+                <th>Обновлено</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in rsvps %}
+              <tr>
+                <td>{{ r.guest_name or r.token }}</td>
+                <td>{{ r.attending }}</td>
+                <td>{{ r.diet }}{% if r.diet_other %} ({{ r.diet_other }}){% endif %}</td>
+                <td>{{ r.alcohol }}</td>
+                <td>{{ r.no_reason }}{% if r.no_reason_other %} ({{ r.no_reason_other }}){% endif %}</td>
+                <td>{{ r.comment }}</td>
+                <td><code>{{ r.updated_at }}</code></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="admin-section">
+      <h2 class="section-title">Пожелания</h2>
+      <div class="section-card">
+        <div class="tablewrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Имя</th>
+                <th>Пожелание</th>
+                <th>Стикер</th>
+                <th>Фото</th>
+                <th>Создано</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for w in wishes %}
+              <tr>
+                <td>{{ w.name }}</td>
+                <td>{{ w.message }}</td>
+                <td>{{ w.sticker }}</td>
+                <td>{{ w.photo_filename }}</td>
+                <td><code>{{ w.created_at }}</code></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    document.querySelectorAll('.copyBtn').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const link = btn.getAttribute('data-link');
+        try{
+          await navigator.clipboard.writeText(link);
+          btn.textContent = 'Скопировано';
+          setTimeout(()=>btn.textContent='Скопировать', 1200);
+        }catch(e){
+          prompt('Скопируйте ссылку:', link);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
